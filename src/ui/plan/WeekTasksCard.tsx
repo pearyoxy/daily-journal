@@ -28,7 +28,7 @@ export function WeekTasksCard({ week }: { week: string }) {
           <ul className="plan-list">
             {tasks.map((task) => (
               <li key={task.id} className="plan-item">
-                <label className="plan-item-body" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <label className="plan-item-body plan-check-row">
                   <input
                     type="checkbox"
                     aria-label={task.text}

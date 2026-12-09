@@ -19,6 +19,7 @@ export const t4Th = {
   'plan.save': 'บันทึก',
   'plan.cancel': 'ยกเลิก',
   'plan.drop': 'ตัดทิ้ง',
+  'plan.carried': 'ยกไปแล้ว',
   'plan.restore': 'นำกลับ',
   'plan.delete': 'ลบ',
   'plan.deleteConfirm': 'ลบรายการนี้?',

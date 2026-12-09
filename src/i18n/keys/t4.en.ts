@@ -19,6 +19,7 @@ export const t4En = {
   'plan.save': 'Save',
   'plan.cancel': 'Cancel',
   'plan.drop': 'Drop',
+  'plan.carried': 'Carried over',
   'plan.restore': 'Restore',
   'plan.delete': 'Delete',
   'plan.deleteConfirm': 'Delete this item?',

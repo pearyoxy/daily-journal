@@ -233,6 +233,45 @@ describe.each(LEVELS)('$level items', ({ level, period, testid, placeholder }) =
   })
 })
 
+describe('carried items are status-locked', () => {
+  it('has a disabled checkbox, a Carried over marker, and an editor without Drop/Restore (edit and Delete stay)', async () => {
+    const user = userEvent.setup()
+    const item = await addPlanItem({ level: 'week', period: WEEK, text: 'moved on' })
+    await db.planItems.update(item.id, { status: 'carried' })
+    renderPlan()
+    const section = await screen.findByTestId('plan-week')
+    const box = (await within(section).findByRole('checkbox', { name: 'moved on' })) as HTMLInputElement
+    expect(box.disabled).toBe(true)
+    const row = box.closest('li')!
+    expect(row.classList.contains('is-carried')).toBe(true)
+    expect(within(row).getByText('→ Carried over')).toBeTruthy()
+    await user.click(box)
+    expect((await db.planItems.get(item.id))!.status).toBe('carried')
+
+    await user.click(within(section).getByRole('button', { name: 'moved on' }))
+    expect(within(section).queryByRole('button', { name: 'Drop' })).toBeNull()
+    expect(within(section).queryByRole('button', { name: 'Restore' })).toBeNull()
+    expect(within(section).getByLabelText('Text')).toBeTruthy()
+    expect(within(section).getByRole('button', { name: 'Delete' })).toBeTruthy()
+    // editing text keeps the status
+    await user.type(within(section).getByLabelText('Text'), '!')
+    await user.click(within(section).getByRole('button', { name: 'Save' }))
+    await waitFor(async () => expect((await db.planItems.get(item.id))!.text).toBe('moved on!'))
+    expect((await db.planItems.get(item.id))!.status).toBe('carried')
+  })
+})
+
+describe('tap targets', () => {
+  it('wraps each Plan checkbox in a label sized as the 44px tap area', async () => {
+    await addPlanItem({ level: 'week', period: WEEK, text: 'tap' })
+    renderPlan()
+    const box = await screen.findByRole('checkbox', { name: 'tap' })
+    const wrapper = box.closest('label')
+    expect(wrapper).not.toBeNull()
+    expect(wrapper!.classList.contains('plan-check')).toBe(true)
+  })
+})
+
 describe('Month Goal parent link', () => {
   it('picks a parent from that year\'s Year Goals, shows "↳ parent", and can clear it', async () => {
     const user = userEvent.setup()

@@ -33,6 +33,23 @@
   height: 24px;
   flex: none;
 }
+/* The visual checkbox stays 24px; its label is the 44x44 tap area. */
+.plan-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  flex: none;
+  cursor: pointer;
+}
+.plan-check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+  cursor: pointer;
+}
 .plan-item-body {
   flex: 1;
   min-width: 0;

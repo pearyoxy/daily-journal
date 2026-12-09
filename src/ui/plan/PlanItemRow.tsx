@@ -21,19 +21,22 @@ export function PlanItemRow({
   const cls = `plan-item${item.status === 'dropped' ? ' is-dropped' : ''}${item.status === 'carried' ? ' is-carried' : ''}`
   return (
     <li className={cls}>
-      <input
-        type="checkbox"
-        aria-label={item.text}
-        checked={item.status === 'done'}
-        disabled={inactive}
-        onChange={() => void setPlanStatus(item.id, item.status === 'done' ? 'open' : 'done')}
-      />
+      <label className="plan-check">
+        <input
+          type="checkbox"
+          aria-label={item.text}
+          checked={item.status === 'done'}
+          disabled={inactive}
+          onChange={() => void setPlanStatus(item.id, item.status === 'done' ? 'open' : 'done')}
+        />
+      </label>
       <div className="plan-item-body">
         <button type="button" className="plan-text" onClick={onEdit}>
           {item.text}
         </button>
-        {(area || parentText) && (
+        {(area || parentText || item.status === 'carried') && (
           <div className="plan-meta">
+            {item.status === 'carried' && <span>{`→ ${t('plan.carried')}`}</span>}
             {area && <span className="plan-chip">{`${area.emoji} ${areaDisplayName(area, t)}`}</span>}
             {parentText && <span>{`↳ ${parentText}`}</span>}
           </div>
@@ -149,7 +152,7 @@ export function PlanItemEditor({
               <button type="button" className="btn" disabled={isLast} onClick={() => void movePlanItem(item.id, 'down')}>
                 {t('plan.moveDown')}
               </button>
-              {item.status === 'dropped' ? (
+              {item.status === 'carried' ? null : item.status === 'dropped' ? (
                 <button
                   type="button"
                   className="btn"
