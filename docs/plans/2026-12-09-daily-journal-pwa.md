@@ -487,4 +487,4 @@ Both Notes must be back.
 _(filled in by Task 2)_
 
 ## Status
-interviewed 2026-12-09 | approved: 2026-12-09 | executed: - | delivered: -
+interviewed 2026-12-09 | approved: 2026-12-09 | executed: in progress (1,3,4,5,6 merged; 7a reviewed, merge held; 2 deployed, iPad probe pending) | delivered: -
