@@ -76,3 +76,17 @@ describe('useCurrentDay', () => {
     expect(result.current[0]).toBe('2026-12-31')
   })
 })
+
+describe('useCurrentDay onRollover', () => {
+  it('reports the previous and new today once per roll-over', () => {
+    const onRollover = vi.fn()
+    renderHook(() => useCurrentDay(onRollover))
+    resume()
+    expect(onRollover).not.toHaveBeenCalled()
+    vi.setSystemTime(JAN_1)
+    resume()
+    resume()
+    expect(onRollover).toHaveBeenCalledTimes(1)
+    expect(onRollover).toHaveBeenCalledWith('2026-12-31', '2027-01-01')
+  })
+})

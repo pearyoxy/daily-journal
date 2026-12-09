@@ -176,3 +176,47 @@ describe('language switch (Settings -> ภาษา / Language)', () => {
     await waitFor(() => expect(screen.getByRole('tab', { name: 'Today' })).toBeTruthy())
   })
 })
+
+describe('midnight roll-over on a linked Day', () => {
+  function resume() {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' })
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+  }
+
+  it('#/day/<today> moves to #/today and shows the new day, without a Back entry', async () => {
+    window.location.hash = '#/day/2026-12-09'
+    const historyLength = window.history.length
+    renderWithProviders(<App />)
+    expect((await screen.findByTestId('today')).getAttribute('data-day')).toBe(TODAY)
+
+    vi.setSystemTime(new Date(2026, 11, 10, 0, 10))
+    resume()
+
+    await waitFor(() => expect(screen.getByTestId('today').getAttribute('data-day')).toBe('2026-12-10'))
+    expect(window.location.hash).toBe('#/today')
+    expect(window.history.length).toBe(historyLength)
+  })
+
+  it('#/day/<an older date> is unchanged after the roll-over', async () => {
+    window.location.hash = '#/day/2026-12-01'
+    renderWithProviders(<App />)
+    expect((await screen.findByTestId('today')).getAttribute('data-day')).toBe('2026-12-01')
+
+    vi.setSystemTime(new Date(2026, 11, 10, 0, 10))
+    resume()
+
+    expect(window.location.hash).toBe('#/day/2026-12-01')
+    expect(screen.getByTestId('today').getAttribute('data-day')).toBe('2026-12-01')
+  })
+
+  it('a non-Day route is not touched by the roll-over', async () => {
+    window.location.hash = '#/settings'
+    renderWithProviders(<App />)
+    await screen.findByRole('tab', { name: 'ตั้งค่า' })
+    vi.setSystemTime(new Date(2026, 11, 10, 0, 10))
+    resume()
+    expect(window.location.hash).toBe('#/settings')
+  })
+})

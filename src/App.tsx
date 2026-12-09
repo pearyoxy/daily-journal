@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useMeta } from './db/meta'
-import { parseRoute, tabOf, TAB_HREF, type TabId } from './routes'
+import { dayHref, parseRoute, tabOf, TAB_HREF, type TabId } from './routes'
 import { StandaloneBanner } from './ui/StandaloneBanner'
 import { TabBar } from './ui/TabBar'
 import { UpdatePrompt } from './ui/UpdatePrompt'
@@ -16,7 +16,14 @@ import { TodayScreen } from './ui/today/TodayScreen'
 
 export function App() {
   const [hash, setHash] = useState(() => window.location.hash)
-  const [today] = useCurrentDay()
+  // A Day opened by link (`#/day/<date>`) pins the screen; when that date was "today" and the app
+  // is resumed after midnight, move to the Today tab. replaceState (not location.hash) so Back
+  // does not return to yesterday's Day; it fires no hashchange, so sync our state by hand.
+  const [today] = useCurrentDay((previous) => {
+    if (window.location.hash !== dayHref(previous)) return
+    window.history.replaceState(window.history.state, '', TAB_HREF.today)
+    setHash(TAB_HREF.today)
+  })
   const meta = useMeta()
   const reviewDue = useReviewDue()
 
