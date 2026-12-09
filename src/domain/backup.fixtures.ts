@@ -122,6 +122,13 @@ export const INVALID_CASES: InvalidCase[] = [
   { rule: RULES.app, label: 'app missing', code: 'notBackup', text: mutate((f) => void delete f.app) },
   { rule: RULES.app, label: 'schemaVersion 2', code: 'unsupportedVersion', text: mutate((f) => void (f.schemaVersion = 2)) },
   { rule: RULES.app, label: 'schemaVersion "1" (a string)', code: 'unsupportedVersion', text: mutate((f) => void (f.schemaVersion = '1')) },
+  {
+    rule: RULES.app,
+    label: 'schemaVersion an object whose toString is not callable (String() would throw)',
+    code: 'unsupportedVersion',
+    text: mutate((f) => void (f.schemaVersion = { toString: 1, valueOf: 1 })),
+  },
+  { rule: RULES.app, label: 'app an object posing as a string', code: 'notBackup', text: mutate((f) => void (f.app = { toString: 'daily-journal' })) },
 
   // --- field types
   { rule: RULES.types, label: 'notes is not an array', code: 'invalid', text: mutate((f) => void (f.notes = {})) },

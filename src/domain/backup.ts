@@ -261,6 +261,7 @@ function checkPlanReferences(items: PlanItem[], areaIds: Set<string>): void {
 /**
  * Parses and fully validates a Backup file's text (see the file comment).
  * `now` bounds `exportedAt` and `meta.firstUseAt` (at most one day ahead).
+ * Total: never throws; every failure is a `{ ok: false }` result.
  */
 export function parseBackup(text: string, now: number = Date.now()): ParseBackupResult {
   if (text.length > MAX_BACKUP_BYTES) return { ok: false, code: 'tooLarge', detail: `${text.length} characters` }
@@ -273,7 +274,9 @@ export function parseBackup(text: string, now: number = Date.now()): ParseBackup
   if (!isObj(root)) return { ok: false, code: 'notBackup', detail: 'root is not an object' }
   if (root.app !== BACKUP_APP) return { ok: false, code: 'notBackup', detail: 'app' }
   if (root.schemaVersion !== BACKUP_SCHEMA_VERSION) {
-    return { ok: false, code: 'unsupportedVersion', detail: `schemaVersion ${String(root.schemaVersion)}` }
+    // Never coerce an untrusted value to a string: String({"toString": 1}) throws.
+    const v = root.schemaVersion
+    return { ok: false, code: 'unsupportedVersion', detail: `schemaVersion ${typeof v === 'number' ? v : typeof v}` }
   }
 
   try {
@@ -307,7 +310,7 @@ export function parseBackup(text: string, now: number = Date.now()): ParseBackup
       },
     }
   } catch (e) {
-    if (e instanceof Invalid) return { ok: false, code: 'invalid', detail: e.message }
-    throw e
+    // Total at the boundary: an unexpected error is still a rejected file, never a crash.
+    return { ok: false, code: 'invalid', detail: e instanceof Invalid ? e.message : `unexpected ${e instanceof Error ? e.name : typeof e}` }
   }
 }
