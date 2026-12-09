@@ -1,0 +1,188 @@
+.today-header {
+  gap: 4px;
+}
+
+.today-header h1 {
+  flex: none;
+  margin: 8px 0;
+  text-align: center;
+}
+
+.date-picker {
+  position: relative;
+  flex: 1;
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* A transparent native date input covers the date text: tapping the date opens the native picker. */
+.date-picker input[type='date'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.streak-chip {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.mood-row {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.mood-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 2px;
+  min-height: 60px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.75rem;
+}
+
+.mood-btn .mood-emoji {
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+
+.mood-btn[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.note-form {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  margin: 0 0 16px;
+}
+
+.note-form textarea {
+  flex: 1;
+  resize: none;
+  overflow: hidden;
+  line-height: 1.4;
+}
+
+.note-form .btn {
+  width: auto;
+  margin-top: 0;
+  padding: 0 16px;
+  flex: none;
+}
+
+.note-form .btn:disabled {
+  opacity: 0.45;
+}
+
+.note-list {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+}
+
+.note-item {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.note-time {
+  flex: none;
+  min-width: 3.2em;
+  padding-top: 10px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.note-text {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 17px;
+  line-height: 1.4;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.star-btn {
+  flex: none;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 1.4rem;
+}
+
+.note-edit {
+  flex: 1;
+  min-width: 0;
+}
+
+.note-edit textarea {
+  resize: none;
+  overflow: hidden;
+  line-height: 1.4;
+}
+
+.note-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.note-actions .btn {
+  width: auto;
+  margin-top: 0;
+  padding: 0 16px;
+}
+
+.note-actions .btn:disabled {
+  opacity: 0.45;
+}
+
+.note-actions .danger {
+  border-color: #b42318;
+  color: #b42318;
+}
+
+.note-actions .spacer {
+  flex: 1;
+}
+
+.empty-day {
+  color: var(--muted);
+  text-align: center;
+  margin: 24px 0;
+}

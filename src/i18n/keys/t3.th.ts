@@ -1,2 +1,25 @@
-/** Task 3 strings (Thai). Keys must also exist in t3.en.ts. */
-export const t3Th = {} as const
+/** Task 3 strings (Thai): Today tab. Keys must also exist in t3.en.ts. */
+export const t3Th = {
+  'today.prevDay': 'วันก่อนหน้า',
+  'today.nextDay': 'วันถัดไป',
+  'today.pickDate': 'เลือกวันที่',
+  'today.streak': '🔥 {n} วันติด',
+  'today.moodLabel': 'อารมณ์',
+  'today.mood.1': 'แย่',
+  'today.mood.2': 'ไม่ค่อยดี',
+  'today.mood.3': 'เฉยๆ',
+  'today.mood.4': 'ดี',
+  'today.mood.5': 'ดีมาก',
+  'today.notePlaceholder': 'เกิดอะไรขึ้นบ้าง…',
+  'today.save': 'บันทึก',
+  'today.emptyToday': 'ยังไม่มีบันทึกวันนี้ — เขียนสั้นๆ ก็พอ',
+  'today.emptyPast': 'ไม่มีบันทึกในวันนี้',
+  'today.noteList': 'บันทึกของวัน',
+  'today.starNote': 'ติดดาว',
+  'today.unstarNote': 'เอาดาวออก',
+  'today.editNote': 'แก้ไขบันทึก',
+  'today.delete': 'ลบ',
+  'today.deleteConfirm': 'ลบบันทึกนี้?',
+  'today.deleteYes': 'ลบ',
+  'today.deleteNo': 'ยกเลิก',
+} as const
