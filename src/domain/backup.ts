@@ -101,7 +101,6 @@ const MOODS: readonly Mood[] = [1, 2, 3, 4, 5]
 const META_KEYS: readonly (keyof BackupMeta)[] = ['uiLanguage', 'firstUseAt', 'onboardingDone']
 const YEAR_RE = /^\d{4}$/
 const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/
-const DAY_MS = 86_400_000
 /** The largest epoch ms a JS Date can hold; beyond it, date formatting throws. */
 const MAX_DATE_MS = 8.64e15
 
@@ -109,10 +108,13 @@ const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !
 const isId = (v: unknown): v is string => typeof v === 'string' && v.length > 0
 const isText = (v: unknown): v is string => typeof v === 'string' && v.trim() !== ''
 const oneOf = <T>(values: readonly T[], v: unknown): v is T => (values as readonly unknown[]).includes(v)
-/** Epoch ms that forms a valid Date (so it can always be formatted). */
+/**
+ * Epoch ms that forms a valid Date (so it can always be formatted). There is
+ * deliberately NO "not in the future" bound: every timestamp is written by the
+ * app from the iPad clock, and a clock that was wrong when it was written (then
+ * corrected) must never make the owner's own Backup unrestorable.
+ */
 const isTimestamp = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) >= 0 && (v as number) <= MAX_DATE_MS
-/** A timestamp shown as "when" (exportedAt, firstUseAt): also not later than now + 1 day (clock skew). */
-const isPastTimestamp = (v: unknown, now: number): v is number => isTimestamp(v) && v <= now + DAY_MS
 const isDay = (v: unknown): v is string => typeof v === 'string' && isValidDateString(v)
 
 /** Period format per level: 'YYYY' | 'YYYY-MM' | the Monday 'YYYY-MM-DD' of a Week. */
@@ -215,14 +217,14 @@ function readReview(v: unknown, i: number): Review {
   }
 }
 
-function readMeta(v: unknown, now: number): BackupMeta {
+function readMeta(v: unknown): BackupMeta {
   if (!isObj(v)) fail('meta is not an object')
   const keys = Object.keys(v)
   if (keys.length !== META_KEYS.length || !keys.every((k) => oneOf(META_KEYS, k))) {
     fail(`meta must have exactly ${META_KEYS.join(', ')}; has ${keys.join(', ')}`)
   }
   if (!oneOf<Lang>(LANGS, v.uiLanguage)) fail('meta.uiLanguage')
-  if (!isPastTimestamp(v.firstUseAt, now)) fail('meta.firstUseAt')
+  if (!isTimestamp(v.firstUseAt)) fail('meta.firstUseAt')
   if (typeof v.onboardingDone !== 'boolean') fail('meta.onboardingDone')
   return { uiLanguage: v.uiLanguage, firstUseAt: v.firstUseAt, onboardingDone: v.onboardingDone }
 }
@@ -260,10 +262,10 @@ function checkPlanReferences(items: PlanItem[], areaIds: Set<string>): void {
 
 /**
  * Parses and fully validates a Backup file's text (see the file comment).
- * `now` bounds `exportedAt` and `meta.firstUseAt` (at most one day ahead).
- * Total: never throws; every failure is a `{ ok: false }` result.
+ * Independent of the clock. Total: never throws; every failure is a
+ * `{ ok: false }` result.
  */
-export function parseBackup(text: string, now: number = Date.now()): ParseBackupResult {
+export function parseBackup(text: string): ParseBackupResult {
   if (text.length > MAX_BACKUP_BYTES) return { ok: false, code: 'tooLarge', detail: `${text.length} characters` }
   let root: unknown
   try {
@@ -280,13 +282,13 @@ export function parseBackup(text: string, now: number = Date.now()): ParseBackup
   }
 
   try {
-    if (!isPastTimestamp(root.exportedAt, now)) fail('exportedAt')
+    if (!isTimestamp(root.exportedAt)) fail('exportedAt')
     const notes = readArray(root.notes, 'notes', readNote)
     const moods = readArray(root.moods, 'moods', readMood)
     const areas = readArray(root.areas, 'areas', readArea)
     const planItems = readArray(root.planItems, 'planItems', readPlanItem)
     const reviews = readArray(root.reviews, 'reviews', readReview)
-    const meta = readMeta(root.meta, now)
+    const meta = readMeta(root.meta)
 
     requireUnique(notes.map((n) => n.id), 'Note id')
     requireUnique(moods.map((m) => m.date), 'DayMood date')

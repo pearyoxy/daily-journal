@@ -6,7 +6,7 @@ import { addNote } from '../../db/notes'
 import { addPlanItem } from '../../db/plan'
 import { META_ID, db } from '../../db/schema'
 import { parseBackup, type BackupErrorCode } from '../../domain/backup'
-import { FIXTURE_EXPORTED_AT, FIXTURE_NOW, INVALID_CASES, fixtureData, validBackupText } from '../../domain/backup.fixtures'
+import { FIXTURE_EXPORTED_AT, INVALID_CASES, fixtureData, validBackupText } from '../../domain/backup.fixtures'
 import type { Lang } from '../../i18n/lang'
 import { seedDb } from '../../test/db'
 import { renderWithProviders } from '../../test/render'
@@ -233,6 +233,40 @@ describe('Backup (สำรองข้อมูล)', () => {
     expect(within(section).queryByRole('alertdialog')).toBeNull()
   })
 
+  it('data that fails validation is never handed over: no share, no download, lastBackupAt unchanged, an error shown', async () => {
+    await seedThisIpad()
+    // A row outside the data model (written around the repositories): a Week Task pointing at a missing Area.
+    await db.planItems.add({ id: 'bad', level: 'week', period: '2026-12-07', text: 'x', areaId: 'gone', status: 'open', order: 9, createdAt: 1, updatedAt: 1 })
+    const previous = new Date(2026, 10, 1).getTime()
+    await db.meta.update(META_ID, { lastBackupAt: previous })
+    const share = vi.fn<ShareFn>(() => Promise.resolve())
+    setNavigatorShare(share, () => true)
+    const { section, backupBtn } = await renderSection()
+
+    fireEvent.click(backupBtn)
+    expect((await within(section).findByRole('alert')).textContent).toBe('สำรองข้อมูลไม่สำเร็จ — ข้อมูลบางส่วนผิดรูปแบบ')
+    expect(share).not.toHaveBeenCalled()
+    expect(anchorClicks).toEqual([])
+    await act(async () => {})
+    expect((await getMeta())!.lastBackupAt).toBe(previous)
+
+    // the <a download> fallback is guarded the same way (no "saved?" question either)
+    setNavigatorShare()
+    fireEvent.click(backupBtn)
+    await act(async () => {})
+    expect(anchorClicks).toEqual([])
+    expect(within(section).queryByRole('alertdialog')).toBeNull()
+    expect((await getMeta())!.lastBackupAt).toBe(previous)
+  })
+
+  it('the malformed-data error is in English when the UI is English', async () => {
+    await db.notes.add({ id: 'blank', date: '2026-12-09', text: '   ', starred: false, createdAt: 1, updatedAt: 1 })
+    const { section, backupBtn } = await renderSection('en')
+    fireEvent.click(backupBtn)
+    expect((await within(section).findByRole('alert')).textContent).toBe('Backup failed — some data is malformed')
+    expect(anchorClicks).toEqual([])
+  })
+
   it('the download question is in English when the UI is English', async () => {
     const { section, backupBtn } = await renderSection('en')
     fireEvent.click(backupBtn)
@@ -299,7 +333,6 @@ describe('Restore (กู้คืนข้อมูล)', () => {
   // One test per invalid case of the plan's validation list, plus invalid JSON, through the real file input.
   const cases = INVALID_CASES.filter((c) => c.code !== 'tooLarge').map((c) => [`${c.label} [${c.rule}]`, c] as const)
   it.each(cases)('rejects %s with a message; no confirmation; data unchanged', async (_name, c) => {
-    vi.setSystemTime(FIXTURE_NOW) // the cases' "too far in the future" timestamps are relative to it
     await seedThisIpad()
     const before = await dump()
     const { section, picker } = await renderSection()

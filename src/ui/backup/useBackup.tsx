@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useId, useState } from 'react'
 import { markBackedUp, readSnapshot, type JournalSnapshot } from '../../db/backup'
-import { BACKUP_MIME, backupFileName, createBackup, serializeBackup } from '../../domain/backup'
+import { BACKUP_MIME, backupFileName, createBackup, parseBackup, serializeBackup } from '../../domain/backup'
 import { useT } from '../../i18n'
 import { deliverFile } from './fileDelivery'
 import './backup.css'
@@ -17,13 +17,18 @@ export type BackupStatus =
   | { kind: 'askSaved'; exportedAt: number }
   | { kind: 'saved' }
   | { kind: 'failed' }
+  /** The generated file did not pass Restore's own validation, so it was not handed over. */
+  | { kind: 'malformed' }
 
 /**
  * The Backup action, shared by Settings > ข้อมูล and the reminder banner.
  *
  * `run` is called directly as the button's onClick: it builds the JSON and
  * the File from the live snapshot and calls navigator.share() synchronously,
- * with no await before it (iOS user activation). lastBackupAt (= the file's
+ * with no await before it (iOS user activation). Before handing it over, the
+ * generated text goes through parseBackup (synchronous, the same gate Restore
+ * uses): a file Restore would reject is never delivered, so the owner is never
+ * left holding a Backup that cannot be restored. lastBackupAt (= the file's
  * exportedAt) is written only after share() resolves, or after the owner
  * answers "Yes" on the download fallback.
  */
@@ -41,6 +46,10 @@ export function useBackup(snapshot: JournalSnapshot | undefined) {
     if (!snapshot || !meta) return
     const exportedAt = Date.now()
     const text = serializeBackup(createBackup({ ...snapshot, meta }, exportedAt))
+    if (!parseBackup(text).ok) {
+      setStatus({ kind: 'malformed' })
+      return
+    }
     const delivery = deliverFile(backupFileName(new Date(exportedAt)), text, BACKUP_MIME)
 
     if (delivery.via === 'download') setStatus({ kind: 'askSaved', exportedAt })
@@ -92,10 +101,10 @@ export function BackupStatusView({ status, onAnswer }: { status: BackupStatus; o
       </p>
     )
   }
-  if (status.kind === 'failed') {
+  if (status.kind === 'failed' || status.kind === 'malformed') {
     return (
       <p className="bk-error" role="alert">
-        {t('backup.failed')}
+        {t(status.kind === 'failed' ? 'backup.failed' : 'backup.failedMalformed')}
       </p>
     )
   }

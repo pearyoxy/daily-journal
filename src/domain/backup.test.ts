@@ -10,12 +10,12 @@ import {
   serializeBackup,
   type Backup,
 } from './backup'
-import { FIXTURE_EXPORTED_AT, FIXTURE_NOW, INVALID_CASES, fixtureData, validBackupText } from './backup.fixtures'
+import { FIXTURE_EXPORTED_AT, INVALID_CASES, fixtureData, validBackupText } from './backup.fixtures'
 
-const DAY_MS = 86_400_000
+const YEAR_MS = 365 * 86_400_000
 
-function accepted(text: string, now = FIXTURE_NOW): Backup {
-  const r = parseBackup(text, now)
+function accepted(text: string): Backup {
+  const r = parseBackup(text)
   if (!r.ok) throw new Error(`unexpectedly rejected (${r.code}): ${r.detail}`)
   return r.backup
 }
@@ -47,7 +47,7 @@ describe('createBackup', () => {
 
   it('serialises to JSON that parses back to an equal Backup', () => {
     const b = createBackup(fixtureData(), FIXTURE_EXPORTED_AT)
-    expect(parseBackup(serializeBackup(b), FIXTURE_NOW)).toEqual({ ok: true, backup: b })
+    expect(parseBackup(serializeBackup(b))).toEqual({ ok: true, backup: b })
   })
 })
 
@@ -80,27 +80,44 @@ describe('parseBackup accepts', () => {
   })
 
   it('a leading UTF-8 BOM', () => {
-    expect(parseBackup('﻿' + validBackupText(), FIXTURE_NOW).ok).toBe(true)
+    expect(parseBackup('﻿' + validBackupText()).ok).toBe(true)
   })
 
-  it('timestamps up to one day ahead of now (clock skew)', () => {
+  it('timestamps in the future (the iPad clock was wrong when they were written): no "not in the future" bound', () => {
+    const future = Date.now() + 10 * YEAR_MS
     const f = validJson()
-    f.exportedAt = FIXTURE_NOW + DAY_MS
-    f.meta.firstUseAt = FIXTURE_NOW + DAY_MS
-    expect(parseBackup(JSON.stringify(f), FIXTURE_NOW).ok).toBe(true)
+    f.exportedAt = future
+    f.meta.firstUseAt = future + 1
+    f.notes[0].createdAt = future + 2
+    f.notes[0].updatedAt = future + 3
+    f.moods[0].updatedAt = future
+    f.planItems[0].createdAt = future
+    f.planItems[0].updatedAt = future
+    f.reviews[0].updatedAt = future
+    const b = accepted(JSON.stringify(f))
+    expect(b.exportedAt).toBe(future)
+    expect(b.meta.firstUseAt).toBe(future + 1)
+    expect(b.notes[0]).toMatchObject({ createdAt: future + 2, updatedAt: future + 3 })
+  })
+
+  it('timestamps up to the largest valid Date (they are always formattable)', () => {
+    const f = validJson()
+    f.exportedAt = 8.64e15
+    f.meta.firstUseAt = 8.64e15
+    expect(parseBackup(JSON.stringify(f)).ok).toBe(true)
   })
 
   it('a Month Goal without a parent, and one whose parent is a dropped or carried Year Goal of its year', () => {
     const f = validJson()
     f.planItems.push({ ...f.planItems.find((p: { id: string }) => p.id === 'm2'), id: 'm3', parentId: 'y26', period: '2026-12' })
-    expect(parseBackup(JSON.stringify(f), FIXTURE_NOW).ok).toBe(true)
+    expect(parseBackup(JSON.stringify(f)).ok).toBe(true)
   })
 
   it('a text exactly at the size limit is not refused for its size', () => {
     const text = validBackupText()
     const padded = text + ' '.repeat(MAX_BACKUP_BYTES - text.length)
     expect(padded.length).toBe(MAX_BACKUP_BYTES)
-    expect(parseBackup(padded, FIXTURE_NOW).ok).toBe(true)
+    expect(parseBackup(padded).ok).toBe(true)
   })
 })
 
@@ -147,11 +164,11 @@ describe('parseBackup strips what is not part of the data model (untrusted input
 
 describe('parseBackup rejects (one test per case of the plan validation list)', () => {
   it('the fixture used for the mutations is itself valid', () => {
-    expect(parseBackup(validBackupText(), FIXTURE_NOW).ok).toBe(true)
+    expect(parseBackup(validBackupText()).ok).toBe(true)
   })
 
   it.each(INVALID_CASES.map((c) => [`${c.label} [${c.rule}]`, c] as const))('%s', (_name, c) => {
-    const r = parseBackup(c.text(), FIXTURE_NOW)
+    const r = parseBackup(c.text())
     expect(r.ok).toBe(false)
     if (r.ok) return
     expect(r.code).toBe(c.code)

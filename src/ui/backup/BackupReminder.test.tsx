@@ -175,6 +175,21 @@ describe('Backup reminder banner: content and button', () => {
     expect((await getMeta())!.lastBackupAt).toBe(day(31).getTime())
   })
 
+  it('does not hand over data that fails validation; the banner stays and lastBackupAt is unchanged', async () => {
+    await addOneNote()
+    await db.moods.add({ date: '2027-01-02', mood: 9 as 1, updatedAt: 1 }) // outside the model, written around the repository
+    vi.setSystemTime(day(31))
+    const share = vi.fn<ShareFn>(() => Promise.resolve())
+    setNavigatorShare(share, () => true)
+    const { region, btn } = await openBanner()
+    fireEvent.click(btn)
+    expect((await within(region).findByRole('alert')).textContent).toBe('สำรองข้อมูลไม่สำเร็จ — ข้อมูลบางส่วนผิดรูปแบบ')
+    expect(share).not.toHaveBeenCalled()
+    expect(anchorClicks).toBe(0)
+    expect(banner()).not.toBeNull()
+    expect((await getMeta())!.lastBackupAt).toBeUndefined()
+  })
+
   it('is mounted on the Today tab', async () => {
     await addOneNote()
     vi.setSystemTime(day(31))

@@ -10,6 +10,7 @@ export const t7Th = {
   'backup.no': 'ไม่',
   'backup.saved': 'สำรองข้อมูลแล้ว',
   'backup.failed': 'สำรองข้อมูลไม่สำเร็จ ลองอีกครั้ง',
+  'backup.failedMalformed': 'สำรองข้อมูลไม่สำเร็จ — ข้อมูลบางส่วนผิดรูปแบบ',
   'backup.restore': 'กู้คืนข้อมูล',
   'backup.restoreQuestion': 'กู้คืนข้อมูลจากไฟล์นี้?',
   'backup.restoreFile': 'ในไฟล์มี บันทึก {notes} รายการ · รายการแผน {planItems} รายการ · สำรองเมื่อ {date}',

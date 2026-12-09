@@ -10,6 +10,7 @@ export const t7En = {
   'backup.no': 'No',
   'backup.saved': 'Backed up',
   'backup.failed': 'Backup failed — please try again',
+  'backup.failedMalformed': 'Backup failed — some data is malformed',
   'backup.restore': 'Restore from a file',
   'backup.restoreQuestion': 'Restore from this file?',
   'backup.restoreFile': 'In the file — Notes: {notes} · Plan items: {planItems} · Backed up: {date}',

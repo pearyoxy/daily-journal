@@ -9,11 +9,9 @@
 import type { DayMood, LifeArea, Meta, Note, PlanItem, Review } from '../db/schema'
 import { createBackup, MAX_BACKUP_BYTES, serializeBackup, type BackupErrorCode } from './backup'
 
-/** "Now" for parsing the fixture: 2026-12-09 (UTC), just after every fixture timestamp. */
-export const FIXTURE_NOW = 1_796_800_000_000
+/** 2026-12-09 04:20 UTC. */
 export const FIXTURE_EXPORTED_AT = 1_796_790_000_000
 const T = 1_796_700_000_000
-const DAY_MS = 86_400_000
 
 export interface FixtureData {
   notes: Note[]
@@ -153,7 +151,7 @@ export const INVALID_CASES: InvalidCase[] = [
   { rule: RULES.types, label: 'Review level not in the enum', code: 'invalid', text: mutate((f) => void (f.reviews[2].level = 'decade')) },
   { rule: RULES.types, label: 'exportedAt is not a number', code: 'invalid', text: mutate((f) => void (f.exportedAt = '2026-12-09')) },
   { rule: RULES.types, label: 'exportedAt is not a valid Date', code: 'invalid', text: mutate((f) => void (f.exportedAt = Number.MAX_SAFE_INTEGER)) },
-  { rule: RULES.types, label: 'exportedAt more than a day in the future', code: 'invalid', text: mutate((f) => void (f.exportedAt = FIXTURE_NOW + DAY_MS + 1)) },
+  { rule: RULES.types, label: 'exportedAt negative', code: 'invalid', text: mutate((f) => void (f.exportedAt = -1)) },
 
   // --- uniqueness
   { rule: RULES.unique, label: 'duplicate Note id', code: 'invalid', text: mutate((f) => void (f.notes[1].id = 'n1')) },
@@ -228,5 +226,5 @@ export const INVALID_CASES: InvalidCase[] = [
   { rule: RULES.meta, label: 'meta uiLanguage "fr"', code: 'invalid', text: mutate((f) => void (f.meta.uiLanguage = 'fr')) },
   { rule: RULES.meta, label: 'meta onboardingDone "yes"', code: 'invalid', text: mutate((f) => void (f.meta.onboardingDone = 'yes')) },
   { rule: RULES.meta, label: 'meta firstUseAt a string', code: 'invalid', text: mutate((f) => void (f.meta.firstUseAt = '2026-09-22')) },
-  { rule: RULES.meta, label: 'meta firstUseAt far in the future', code: 'invalid', text: mutate((f) => void (f.meta.firstUseAt = FIXTURE_NOW + 2 * DAY_MS)) },
+  { rule: RULES.meta, label: 'meta firstUseAt not a valid Date', code: 'invalid', text: mutate((f) => void (f.meta.firstUseAt = 8.64e15 + 1)) },
 ]

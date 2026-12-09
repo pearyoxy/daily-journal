@@ -11,8 +11,6 @@ import { META_ID, seedIfFirstLaunch, type DailyDB, type PlanItem } from './schem
 
 const FIRST_USE = new Date(2026, 8, 1, 9, 0).getTime()
 const NOTE_NOW = new Date(2026, 11, 9, 14, 0).getTime()
-/** Parse "now" a little after the fixtures (Backups are refused when exported > 1 day ahead). */
-const PARSE_NOW = Date.now() + 60_000
 
 async function fresh(firstUseAt = FIRST_USE): Promise<DailyDB> {
   const database = freshDb()
@@ -103,7 +101,7 @@ async function backupText(database: DailyDB, exportedAt: number): Promise<string
 }
 
 function parsed(text: string): Backup {
-  const r = parseBackup(text, PARSE_NOW)
+  const r = parseBackup(text)
   if (!r.ok) throw new Error(`unexpected reject (${r.code}): ${r.detail}`)
   return r.backup
 }
@@ -223,6 +221,30 @@ describe('round trip: seed -> Backup -> wipe -> Restore', () => {
   })
 })
 
+describe('round trip from an iPad whose clock was wrong (timestamps in the future)', () => {
+  it('meta.firstUseAt, Note createdAt/updatedAt and exportedAt in the future still validate and restore exactly', async () => {
+    const future = Date.now() + 3 * 365 * 86_400_000
+    const wrongClock = await fresh(future) // first launch with the clock years ahead
+    await addNote('2026-12-09', 'written with the clock ahead', future, wrongClock)
+    await addNote('2026-12-08', 'back-filled with the clock ahead', future + 1000, wrongClock)
+    await setDayMood('2026-12-09', 3, future, wrongClock)
+    const before = await dump(wrongClock)
+    expect(before.meta[0].firstUseAt).toBe(future)
+    expect(before.notes.every((n) => n.createdAt >= future)).toBe(true)
+
+    // the clock is corrected later; the Backup is made and restored "now"
+    const exportedAt = future + 5000 // even a future exportedAt is accepted
+    const text = await backupText(wrongClock, exportedAt)
+    expect(parseBackup(text).ok).toBe(true)
+    await wipe(wrongClock)
+    await restoreBackup(parsed(text), wrongClock)
+
+    const after = await dump(wrongClock)
+    expect(dataOf(after)).toEqual(dataOf(before))
+    expect(after.meta[0]).toMatchObject({ firstUseAt: future, lastBackupAt: exportedAt })
+  })
+})
+
 describe('round trip after deletes made with the Task 4 delete functions (referential integrity)', () => {
   it('deleting a parent Year Goal and a carried item still gives a Backup that validates and restores exactly', async () => {
     // y27 is the parent of m1; w1 is carried (w2.carriedFromId = w1); y26 is carried (y27c.carriedFromId = y26).
@@ -236,7 +258,7 @@ describe('round trip after deletes made with the Task 4 delete functions (refere
 
     const before = await dump(ipad)
     const text = await backupText(ipad, Date.now())
-    const r = parseBackup(text, PARSE_NOW)
+    const r = parseBackup(text)
     expect(r.ok).toBe(true)
 
     await wipe(ipad)
@@ -247,7 +269,7 @@ describe('round trip after deletes made with the Task 4 delete functions (refere
   it('(control) the same deletes WITHOUT the integrity rule would give a Backup that is rejected', async () => {
     await ipad.planItems.delete(ids.y27) // raw delete: m1 keeps a dangling parentId
     await ipad.planItems.delete(ids.w1) // raw delete: w2 keeps a dangling carriedFromId
-    const r = parseBackup(await backupText(ipad, Date.now()), PARSE_NOW)
+    const r = parseBackup(await backupText(ipad, Date.now()))
     expect(r.ok).toBe(false)
     if (!r.ok) expect(r.code).toBe('invalid')
   })
