@@ -10,19 +10,30 @@ import { todayLocal } from '../domain/dates'
  * new today; a screen the owner had navigated elsewhere is left alone. Local
  * date parts only (`todayLocal`), never UTC. `App` uses `[today]` to resolve the
  * default route.
+ *
+ * `onRollover(previousToday, newToday)` runs once per detected roll-over, in the
+ * same event as the state update, so a caller can move a route pinned to the
+ * previous today (see `App`).
  */
-export function useCurrentDay(): [string, Dispatch<SetStateAction<string>>] {
+export function useCurrentDay(
+  onRollover?: (previousToday: string, newToday: string) => void,
+): [string, Dispatch<SetStateAction<string>>] {
   const [day, setDay] = useState<string>(() => todayLocal())
   const lastToday = useRef<string | null>(null)
   if (lastToday.current === null) lastToday.current = day
+  const rollover = useRef(onRollover)
+  useEffect(() => {
+    rollover.current = onRollover
+  })
 
   useEffect(() => {
     const check = () => {
       const now = todayLocal()
       const previous = lastToday.current
-      if (now === previous) return
+      if (previous === null || now === previous) return
       lastToday.current = now
       setDay((shown) => (shown === previous ? now : shown))
+      rollover.current?.(previous, now)
     }
     const onVisibility = () => {
       if (document.visibilityState === 'visible') check()
