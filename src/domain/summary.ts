@@ -64,10 +64,11 @@ export function summarize(input: SummaryInput): PeriodSummary {
   const sum = moods.reduce((acc, m) => acc + m.mood, 0)
   const n = moods.length
 
-  const notes = input.notes.filter((note) => inRange(note.date))
-
   const start = input.firstUseDate > from ? input.firstUseDate : from
   const end = input.today < to ? input.today : to
+  // Days written uses the same window as Days elapsed, so written <= elapsed always.
+  const written = input.notes.filter((note) => note.date >= start && note.date <= end)
+  const notes = input.notes.filter((note) => inRange(note.date))
   const daysElapsed = start > end ? 0 : daysBetween(start, end) + 1
 
   const planDone = input.planItems.filter((i) => i.status === 'done').length
@@ -77,7 +78,7 @@ export function summarize(input: SummaryInput): PeriodSummary {
     avgMood: n === 0 ? null : sum / n,
     // Integer arithmetic: floor(sum/n + 1/2), so x.5 always rounds up.
     avgMoodRounded: n === 0 ? null : (Math.floor((2 * sum + n) / (2 * n)) as MoodValue),
-    daysWritten: new Set(notes.map((note) => note.date)).size,
+    daysWritten: new Set(written.map((note) => note.date)).size,
     daysElapsed,
     starred: notes.filter((note) => note.starred).length,
     planDone,

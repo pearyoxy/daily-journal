@@ -197,7 +197,7 @@ describe('Month view', () => {
     expect(within(within(goals).getByText('Read books').closest('li')!).getByText('Dropped')).toBeTruthy()
     expect(within(within(goals).getByText('Walk more').closest('li')!).getByText('Open')).toBeTruthy()
     await waitFor(() => expect(screen.getByTestId('summary-plan').textContent).toBe('1/2'))
-    expect(screen.getByTestId('summary-days').textContent).toBe('1/3')
+    expect(screen.getByTestId('summary-days').textContent).toBe('0/3') // the 2 Dec Note is before first use (7 Dec): not counted
     expect(screen.getByRole('link', { name: 'Review month' }).getAttribute('href')).toBe('#/review/month/2026-12')
   })
 

@@ -73,6 +73,46 @@ describe('days written and starred', () => {
   })
 })
 
+describe('days written uses the days-elapsed window', () => {
+  const n = (date: string) => ({ date, starred: false })
+  it('current period: Notes up to today count; written never exceeds elapsed', () => {
+    const s = summarize({ ...base, notes: [n('2026-12-07'), n('2026-12-09'), n('2026-12-11')] }) // 11th is in the future
+    expect(s.daysWritten).toBe(2)
+    expect(s.daysElapsed).toBe(3)
+  })
+  it('Notes before firstUseAt\'s date are not counted (no 5/3)', () => {
+    const s = summarize({
+      ...base,
+      level: 'month',
+      period: '2026-12',
+      firstUseDate: '2026-12-07',
+      notes: ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-07', '2026-12-08'].map(n),
+    })
+    expect(s.daysWritten).toBe(2)
+    expect(s.daysElapsed).toBe(3)
+  })
+  it('a Note on the firstUseAt date and on today counts', () => {
+    const s = summarize({ ...base, firstUseDate: '2026-12-08', notes: [n('2026-12-08'), n('2026-12-09')] })
+    expect([s.daysWritten, s.daysElapsed]).toEqual([2, 2])
+  })
+  it('past period: every Note inside it counts', () => {
+    const s = summarize({ ...base, today: '2026-12-20', notes: [n('2026-12-07'), n('2026-12-13'), n('2026-12-14')] })
+    expect([s.daysWritten, s.daysElapsed]).toEqual([2, 7])
+  })
+  it('future period: 0/0 even with Notes in the data', () => {
+    const s = summarize({ ...base, period: '2026-12-14', notes: [n('2026-12-14'), n('2026-12-15')] })
+    expect([s.daysWritten, s.daysElapsed]).toEqual([0, 0])
+  })
+  it('period wholly before firstUseAt: 0/0 even with Notes in the data', () => {
+    const s = summarize({ ...base, level: 'month', period: '2026-11', firstUseDate: '2026-12-01', notes: [n('2026-11-05')] })
+    expect([s.daysWritten, s.daysElapsed]).toEqual([0, 0])
+  })
+  it('starred count is not limited by the window', () => {
+    const s = summarize({ ...base, firstUseDate: '2026-12-09', notes: [{ date: '2026-12-07', starred: true }] })
+    expect([s.daysWritten, s.starred]).toEqual([0, 1])
+  })
+})
+
 describe('days elapsed', () => {
   it('current Week: Days up to and including today', () => {
     expect(summarize(base).daysElapsed).toBe(3) // Mon, Tue, Wed
