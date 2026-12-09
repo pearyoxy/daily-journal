@@ -1,0 +1,48 @@
+.onboarding {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow-y: auto;
+  background: var(--bg);
+  padding: calc(16px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    calc(24px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+.onboarding-line {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+}
+.onboarding-month-line {
+  margin-bottom: 8px;
+}
+.onboarding-month-line .onboarding-line {
+  margin-bottom: 4px;
+}
+.onboarding-parent {
+  width: 100%;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--muted);
+}
+.onboarding-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+.onboarding-actions .btn {
+  margin-top: 0;
+}
+.onboarding-actions .btn:disabled {
+  opacity: 0.6;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}

@@ -18,6 +18,12 @@ test('loads, installs the service worker, and still renders offline', async ({ p
   await expect(page.getByRole('tab', { name: 'แผน' })).toBeVisible()
   await expect(page.getByRole('tab', { name: 'ตั้งค่า' })).toBeVisible()
 
+  // First launch shows onboarding over the app; skip all three steps (Thai UI by default).
+  const onboarding = page.getByRole('dialog', { name: 'เริ่มต้นใช้งาน' })
+  await expect(onboarding).toBeVisible()
+  for (let step = 0; step < 3; step++) await onboarding.getByRole('button', { name: 'ข้าม' }).click()
+  await expect(onboarding).toBeHidden()
+
   // Wait until the service worker is active, has the right scope, and controls the page.
   const scope = await page.evaluate(async () => {
     const reg = await navigator.serviceWorker.ready
@@ -38,6 +44,7 @@ test('loads, installs the service worker, and still renders offline', async ({ p
   await page.reload()
   await expect(page.getByRole('tablist', { name: 'เมนูหลัก' })).toBeVisible()
   await expect(page.getByRole('tab', { name: 'ตั้งค่า' })).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0) // onboarding never shows again
 
   // Offline, the Settings screen (storage-backed) still works: DB seeded, language switch persists.
   await page.getByRole('tab', { name: 'ตั้งค่า' }).click()
