@@ -1,2 +1,25 @@
 /** Task 3 strings (English). Same keys as t3.th.ts. */
-export const t3En = {} as const
+export const t3En = {
+  'today.prevDay': 'Previous day',
+  'today.nextDay': 'Next day',
+  'today.pickDate': 'Pick a date',
+  'today.streak': '🔥 {n}-day streak',
+  'today.moodLabel': 'Mood',
+  'today.mood.1': 'Bad',
+  'today.mood.2': 'Meh',
+  'today.mood.3': 'Okay',
+  'today.mood.4': 'Good',
+  'today.mood.5': 'Great',
+  'today.notePlaceholder': 'What happened?',
+  'today.save': 'Save',
+  'today.emptyToday': 'Nothing yet today — a line is enough',
+  'today.emptyPast': 'No notes on this day',
+  'today.noteList': 'Notes for the day',
+  'today.starNote': 'Star',
+  'today.unstarNote': 'Remove star',
+  'today.editNote': 'Edit note',
+  'today.delete': 'Delete',
+  'today.deleteConfirm': 'Delete this note?',
+  'today.deleteYes': 'Delete',
+  'today.deleteNo': 'Cancel',
+} as const
