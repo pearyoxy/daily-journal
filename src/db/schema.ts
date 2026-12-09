@@ -88,7 +88,9 @@ export class DailyDB extends Dexie {
   meta!: EntityTable<Meta, 'id'>
 
   constructor(name: string = DB_NAME) {
-    super(name)
+    // `cache: 'disabled'`: Dexie 4's live-query cache can serve a stale result after `update()` inside
+    // a transaction (confirmed in real Chromium). This app's data is small, so every live query re-reads.
+    super(name, { cache: 'disabled' })
     // Schema v1. These indexes are fixed; later tasks must not change them.
     this.version(1).stores({
       notes: 'id, date, starred, createdAt',
