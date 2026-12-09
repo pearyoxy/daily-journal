@@ -264,7 +264,13 @@ describe('header and day navigation', () => {
     const next = screen.getByRole('button', { name: 'วันถัดไป' }) as HTMLButtonElement
     expect(next.disabled).toBe(false)
     await user.click(next)
-    expect(window.location.hash).toBe('#/day/2026-12-09')
+    expect(window.location.hash).toBe('#/today')
+  })
+
+  it('picking today in the date picker uses the Today tab hash', async () => {
+    await renderToday('2026-12-08')
+    fireEvent.change(screen.getByLabelText('เลือกวันที่'), { target: { value: TODAY } })
+    expect(window.location.hash).toBe('#/today')
   })
 
   it('has a native date picker limited to today that opens the chosen Day', async () => {
@@ -300,6 +306,27 @@ describe('header and day navigation', () => {
 })
 
 describe('today rolls over', () => {
+  it('still rolls over after stepping back and forward to today', async () => {
+    const user = userEvent.setup()
+    vi.setSystemTime(new Date(2026, 11, 31, 23, 50))
+    renderWithProviders(<App />)
+    const day = () => screen.getByTestId('today-screen').getAttribute('data-day')
+    await waitFor(() => expect(day()).toBe('2026-12-31'))
+    await user.click(screen.getByRole('button', { name: 'วันก่อนหน้า' }))
+    await waitFor(() => expect(day()).toBe('2026-12-30'))
+    await user.click(screen.getByRole('button', { name: 'วันถัดไป' }))
+    await waitFor(() => expect(day()).toBe('2026-12-31'))
+    expect(window.location.hash).toBe('#/today')
+
+    vi.setSystemTime(new Date(2027, 0, 1, 0, 10))
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' })
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    await waitFor(() => expect(day()).toBe('2027-01-01'))
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('1 ม.ค. 2027')
+  })
+
   it('moves to the new today on visibilitychange (mocked clock)', async () => {
     vi.setSystemTime(new Date(2026, 11, 31, 23, 50))
     renderWithProviders(<App />)

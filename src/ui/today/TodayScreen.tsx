@@ -3,7 +3,7 @@ import { useDayNotes, useNoteDates } from '../../db/notes'
 import { addDays, formatDate, isFutureDate, weekOf } from '../../domain/dates'
 import { computeStreak } from '../../domain/streak'
 import { useT } from '../../i18n'
-import { dayHref, SEARCH_HREF } from '../../routes'
+import { dayHref, SEARCH_HREF, TAB_HREF } from '../../routes'
 import { BackupReminder } from '../backup/BackupReminder'
 import { WeekTasksCard } from '../plan/WeekTasksCard'
 import { useCurrentDay } from '../useCurrentDay'
@@ -12,8 +12,13 @@ import { NoteInput } from './NoteInput'
 import { NoteList } from './NoteList'
 import './today.css'
 
-function goToDay(date: string) {
-  window.location.hash = dayHref(date)
+/**
+ * In-screen Day navigation. Today itself uses the Today tab hash, not `#/day/<today>`:
+ * an explicit day hash would pin the screen to that Day and defeat the midnight roll-over
+ * (`useCurrentDay` in the shell only moves the default route).
+ */
+function goToDay(date: string, today: string) {
+  window.location.hash = date === today ? TAB_HREF.today : dayHref(date)
 }
 
 /** `day` comes from routing (`#/day/YYYY-MM-DD`, default today); it is never in the future. */
@@ -33,7 +38,7 @@ export function TodayScreen({ day }: { day: string }) {
   return (
     <section data-testid="today-screen" data-day={day}>
       <header className="screen-header today-header">
-        <button type="button" className="icon-btn" aria-label={t('today.prevDay')} onClick={() => goToDay(addDays(day, -1))}>
+        <button type="button" className="icon-btn" aria-label={t('today.prevDay')} onClick={() => goToDay(addDays(day, -1), today)}>
           ‹
         </button>
         <div className="date-picker">
@@ -45,7 +50,7 @@ export function TodayScreen({ day }: { day: string }) {
             max={today}
             onChange={(e) => {
               const picked = e.target.value
-              if (picked && !isFutureDate(picked, today)) goToDay(picked)
+              if (picked && !isFutureDate(picked, today)) goToDay(picked, today)
             }}
           />
         </div>
@@ -54,7 +59,7 @@ export function TodayScreen({ day }: { day: string }) {
           className="icon-btn"
           aria-label={t('today.nextDay')}
           disabled={isFutureDate(addDays(day, 1), today)}
-          onClick={() => goToDay(addDays(day, 1))}
+          onClick={() => goToDay(addDays(day, 1), today)}
         >
           ›
         </button>
