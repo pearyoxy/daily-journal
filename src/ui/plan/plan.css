@@ -1,0 +1,141 @@
+.plan-section {
+  margin-bottom: 16px;
+}
+.plan-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.plan-header h2 {
+  flex: 1;
+  text-align: center;
+  margin: 0;
+}
+.plan-hint {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.plan-list {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+}
+.plan-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+  border-bottom: 1px solid var(--line);
+}
+.plan-item input[type='checkbox'] {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+/* The visual checkbox stays 24px; its label is the 44x44 tap area. */
+.plan-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  flex: none;
+  cursor: pointer;
+}
+.plan-check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+  cursor: pointer;
+}
+.plan-item-body {
+  flex: 1;
+  min-width: 0;
+}
+.plan-text {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  font: inherit;
+  font-size: 1.0625rem;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+.plan-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.plan-chip {
+  background: var(--accent-soft);
+  border-radius: 999px;
+  padding: 0 8px;
+}
+.plan-item.is-dropped,
+.plan-item.is-carried {
+  opacity: 0.55;
+}
+.plan-item.is-dropped .plan-text {
+  text-decoration: line-through;
+}
+.plan-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  width: 100%;
+}
+.plan-edit label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.plan-edit input,
+.plan-edit select,
+.plan-add input,
+.areas-add input {
+  font: inherit;
+  font-size: 1.0625rem;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--fg);
+}
+.plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.plan-add,
+.areas-add {
+  display: flex;
+  gap: 8px;
+}
+.plan-add input,
+.areas-add input {
+  flex: 1;
+  min-width: 0;
+}
+.plan-card-count {
+  float: right;
+  color: var(--muted);
+}
+.areas-row {
+  align-items: center;
+  flex-wrap: wrap;
+}
+.areas-row.is-hidden .plan-text {
+  opacity: 0.6;
+}
