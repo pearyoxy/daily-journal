@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#4338CA"/>
+  <!-- white notebook: cover with ruled lines and binding rings, centred -->
+  <g transform="translate(14 0)">
+  <rect x="140" y="100" width="232" height="312" rx="28" fill="#FFFFFF"/>
+  <g fill="#4338CA">
+    <rect x="180" y="150" width="152" height="16" rx="8"/>
+    <rect x="180" y="206" width="152" height="16" rx="8"/>
+    <rect x="180" y="262" width="152" height="16" rx="8"/>
+    <rect x="180" y="318" width="96" height="16" rx="8"/>
+  </g>
+  <g fill="#4338CA" stroke="#FFFFFF" stroke-width="10">
+    <rect x="118" y="140" width="48" height="22" rx="11"/>
+    <rect x="118" y="200" width="48" height="22" rx="11"/>
+    <rect x="118" y="260" width="48" height="22" rx="11"/>
+    <rect x="118" y="320" width="48" height="22" rx="11"/>
+  </g>
+  </g>
+</svg>
