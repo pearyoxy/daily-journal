@@ -1,0 +1,195 @@
+.period-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.period-header h2 {
+  flex: 1;
+  text-align: center;
+  margin: 0;
+}
+
+.review-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: #fff4d6;
+  border: 1px solid #e6c866;
+  color: var(--fg);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Week view: seven Day chips. */
+.day-chips {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  list-style: none;
+  margin: 12px 0 16px;
+  padding: 0;
+}
+.day-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 64px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--fg);
+  text-decoration: none;
+}
+.day-chip.is-future,
+.cal-cell.is-future {
+  opacity: 0.4;
+  background: transparent;
+  cursor: default;
+}
+.chip-weekday {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.chip-mood {
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+
+/* Month view: Monday-first calendar; Mood tints are 5 steps of the accent #4338CA. */
+.cal {
+  margin: 12px 0 16px;
+}
+.cal-head,
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.cal-head {
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.cal-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--fg);
+  text-decoration: none;
+}
+.cal-cell.is-blank {
+  border: 0;
+  background: none;
+}
+.cal-cell.mood-1 {
+  background: rgba(67, 56, 202, 0.12);
+}
+.cal-cell.mood-2 {
+  background: rgba(67, 56, 202, 0.25);
+}
+.cal-cell.mood-3 {
+  background: rgba(67, 56, 202, 0.42);
+}
+.cal-cell.mood-4 {
+  background: rgba(67, 56, 202, 0.65);
+}
+.cal-cell.mood-5 {
+  background: #4338ca;
+  color: #fff;
+}
+.cal-dot {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.starred-list,
+.goal-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.starred-list li {
+  padding: 6px 0;
+  overflow-wrap: anywhere;
+}
+.goal {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 0;
+}
+.goal-text {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.goal.is-dropped .goal-text {
+  text-decoration: line-through;
+}
+.goal.is-dropped,
+.goal.is-carried {
+  opacity: 0.6;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px 16px;
+  margin: 0;
+}
+.summary-grid dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.summary-grid dd {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+/* Review screen */
+.review-field {
+  display: block;
+  margin-bottom: 12px;
+}
+.review-field span {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+.unfinished-item {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.unfinished-item .plan-actions {
+  display: flex;
+  gap: 8px;
+}
+.unfinished-item .btn {
+  margin-top: 4px;
+}
+.year-goal {
+  padding: 6px 0;
+}
+
+a.btn {
+  text-decoration: none;
+}
