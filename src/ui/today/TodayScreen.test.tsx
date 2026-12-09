@@ -166,7 +166,8 @@ describe('Note list', () => {
     await user.click(screen.getByRole('button', { name: 'ลบ' }))
     await user.click(within_confirm())
     await waitFor(async () => expect(await db.notes.count()).toBe(0))
-    expect(screen.queryByText('bye')).toBeNull()
+    // The list re-queries after the commit (Dexie's live-query cache is off), so wait for it.
+    await waitFor(() => expect(screen.queryByText('bye')).toBeNull())
   })
 
   it('toggles the Star', async () => {
