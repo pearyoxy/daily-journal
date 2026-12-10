@@ -397,7 +397,7 @@ Only the hand-over of the file is isolated in `src/ui/backup/fileDelivery.ts`. I
 
 ### Task 7b — Finalise file delivery from the probe
 
-Rewrite `src/ui/backup/fileDelivery.ts` (and its tests) to the mechanism the Task 2 probe confirmed: **"<the session replaces this with the Device probe result after Task 2>"**. No other file changes.
+Rewrite `src/ui/backup/fileDelivery.ts` (and its tests) to the mechanism the Task 2 probe confirmed: **Web Share with one `application/json` File and no title/text is the primary path (owner saves via Save to Files → Google Drive); a share rejected with `AbortError` is a user cancel — no fallback, no `lastBackupAt`, no error message; other share failures / no `canShare` fall back to the `text/plain` File, then `<a download>` with the "saved?" confirmation.** No other file changes.
 
 - [ ] Tests for the confirmed path and its fallbacks pass.
 - [ ] `npm test` and `npm run build` pass.
@@ -422,7 +422,7 @@ Both Notes must be back.
 - enable the Thai keyboard for Scribble;
 - add Google Drive to Files;
 - back up and restore with Google Drive (step by step, like the ledger README);
-- set the 21:00 reminder, using exact steps from the Task 2 probe result;
+- set the 21:00 reminder with a Shortcuts personal automation (Time of Day 21:00, Daily, Run Immediately): first try the **Open App** action with "บันทึก"; if the app is not listed, use **Show Notification** "เขียนบันทึกวันนี้" (probe step not yet done — the owner confirms which works in Task 8b, and the README is corrected then);
 - the developer section.
 
 **Network check:** a Playwright e2e that logs every request and clicks through every tab, Search, a Review and Settings. It must see zero requests outside `/daily-journal/`.
@@ -484,7 +484,16 @@ Both Notes must be back.
 
 ## Device probe results
 
-_(filled in by Task 2)_
+Recorded 2026-12-10 on the owner's iPad, installed Home Screen app (standalone: true), deploy of main `0176573`.
+
+- (a) Scribble: the owner wrote "วางแผน" with Apple Pencil into the plain `<textarea>`: **pass**.
+- (b) Web Share `navigator.share({files:[application/json File]})` with no title/text: `canShare: true`, "แชร์สำเร็จ". Share sheet → Save to Files → **Google Drive** saved `daily-journal-probe.json`, 68 bytes (correct JSON). An earlier attempt (13:07) produced a 73-byte file containing only the button label — owner mis-tap, not the app.
+- (c) `<input type="file">` without `accept` → Browse → Google Drive → `daily-journal-probe.json — 68 ไบต์`: **pass**.
+- (d) `persist()`: requested=true, persisted=true; standalone=true: **pass**.
+- (e) auto-focus: `focus()` succeeded; the owner reports the auto-focused field behaves OK on opening: **pass** (keyboard pop-up remains up to iOS, per Acceptance Criteria).
+- Reminder automation (Shortcuts, Time of Day): **not yet set up** — the owner skipped it on 2026-12-10. Re-tried with the owner in Task 8b; README (8a) documents both options.
+- Airplane mode: the installed app opens offline from the icon: **pass**.
+- Conclusion: Backup hand-over = Web Share of an `application/json` File with no title/text → Save to Files → Google Drive works; Restore via `<input type="file">` (no `accept`) from Google Drive works. A dismissed share sheet rejects with `AbortError`.
 
 ## Status
 interviewed 2026-12-09 | approved: 2026-12-09 | executed: in progress (1,3,4,5,6 merged; 7a reviewed, merge held; 2 deployed, iPad probe pending) | delivered: -
