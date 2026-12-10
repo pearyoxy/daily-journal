@@ -1,2 +1,31 @@
-/** Task 7 strings (Thai). Keys must also exist in t7.en.ts. */
-export const t7Th = {} as const
+/** Task 7 strings (Thai): Settings -> ข้อมูล (Backup, Restore) and the Backup reminder. Keys must also exist in t7.en.ts. */
+export const t7Th = {
+  'backup.title': 'ข้อมูล',
+  'backup.last': 'สำรองล่าสุด: {date}',
+  'backup.never': 'ยังไม่เคยสำรอง',
+  'backup.run': 'สำรองข้อมูล',
+  'backup.askSaved': 'บันทึกไฟล์สำเร็จหรือไม่?',
+  'backup.askSavedHelp': 'ถ้ายังไม่ได้บันทึก ให้แตะปุ่มแชร์ในหน้าแสดงไฟล์ แล้วเลือก “บันทึกไปยังแอปไฟล์”',
+  'backup.yes': 'ใช่',
+  'backup.no': 'ไม่',
+  'backup.saved': 'สำรองข้อมูลแล้ว',
+  'backup.failed': 'สำรองข้อมูลไม่สำเร็จ ลองอีกครั้ง',
+  'backup.failedMalformed': 'สำรองข้อมูลไม่สำเร็จ — ข้อมูลบางส่วนผิดรูปแบบ',
+  'backup.restore': 'กู้คืนข้อมูล',
+  'backup.restoreQuestion': 'กู้คืนข้อมูลจากไฟล์นี้?',
+  'backup.restoreFile': 'ในไฟล์มี บันทึก {notes} รายการ · รายการแผน {planItems} รายการ · สำรองเมื่อ {date}',
+  'backup.restoreReplace':
+    'ข้อมูลทั้งหมดในเครื่องนี้ตอนนี้ (บันทึก {notes} รายการ · รายการแผน {planItems} รายการ) จะถูกแทนที่ด้วยข้อมูลในไฟล์',
+  'backup.restoreConfirm': 'กู้คืน',
+  'backup.cancel': 'ยกเลิก',
+  'backup.restored': 'กู้คืนข้อมูลแล้ว',
+  'backup.error.notBackup': 'ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอปนี้ ข้อมูลเดิมไม่ถูกเปลี่ยนแปลง',
+  'backup.error.unsupportedVersion': 'ไฟล์สำรองนี้มาจากแอปเวอร์ชันที่ไม่รองรับ ข้อมูลเดิมไม่ถูกเปลี่ยนแปลง',
+  'backup.error.invalid': 'ไฟล์สำรองเสียหายหรือข้อมูลไม่ครบ ข้อมูลเดิมไม่ถูกเปลี่ยนแปลง',
+  'backup.error.tooLarge': 'ไฟล์นี้ใหญ่เกินกว่าจะเป็นไฟล์สำรอง ข้อมูลเดิมไม่ถูกเปลี่ยนแปลง',
+  'backup.error.read': 'อ่านไฟล์ไม่สำเร็จ ข้อมูลเดิมไม่ถูกเปลี่ยนแปลง',
+  'backup.error.restore': 'กู้คืนไม่สำเร็จ ข้อมูลเดิมไม่ถูกเปลี่ยนแปลง',
+  'backup.reminder': 'เตือนสำรองข้อมูล',
+  'backup.reminderNever': 'ยังไม่เคยสำรองข้อมูล — ข้อมูลอยู่ในเครื่องนี้เท่านั้น',
+  'backup.reminderOld': 'ไม่ได้สำรองข้อมูลเกิน 30 วันแล้ว — ข้อมูลอยู่ในเครื่องนี้เท่านั้น',
+} as const

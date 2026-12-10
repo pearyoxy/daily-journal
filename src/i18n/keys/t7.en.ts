@@ -1,2 +1,31 @@
 /** Task 7 strings (English). Same keys as t7.th.ts. */
-export const t7En = {} as const
+export const t7En = {
+  'backup.title': 'Data',
+  'backup.last': 'Last backup: {date}',
+  'backup.never': 'Never backed up',
+  'backup.run': 'Back up now',
+  'backup.askSaved': 'Did the file save?',
+  'backup.askSavedHelp': 'If not, tap the share button on the file preview and choose “Save to Files”.',
+  'backup.yes': 'Yes',
+  'backup.no': 'No',
+  'backup.saved': 'Backed up',
+  'backup.failed': 'Backup failed — please try again',
+  'backup.failedMalformed': 'Backup failed — some data is malformed',
+  'backup.restore': 'Restore from a file',
+  'backup.restoreQuestion': 'Restore from this file?',
+  'backup.restoreFile': 'In the file — Notes: {notes} · Plan items: {planItems} · Backed up: {date}',
+  'backup.restoreReplace':
+    'Everything on this device now (Notes: {notes} · Plan items: {planItems}) will be replaced by the file.',
+  'backup.restoreConfirm': 'Restore',
+  'backup.cancel': 'Cancel',
+  'backup.restored': 'Data restored',
+  'backup.error.notBackup': 'This is not a backup file from this app. Your data was not changed.',
+  'backup.error.unsupportedVersion': 'This backup comes from an unsupported app version. Your data was not changed.',
+  'backup.error.invalid': 'This backup file is damaged or incomplete. Your data was not changed.',
+  'backup.error.tooLarge': 'This file is too large to be a backup. Your data was not changed.',
+  'backup.error.read': 'Could not read the file. Your data was not changed.',
+  'backup.error.restore': 'Restore failed. Your data was not changed.',
+  'backup.reminder': 'Backup reminder',
+  'backup.reminderNever': 'Not backed up yet — your journal is only on this device.',
+  'backup.reminderOld': 'No backup for more than 30 days — your journal is only on this device.',
+} as const
