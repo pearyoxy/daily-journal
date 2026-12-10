@@ -16,6 +16,14 @@ test.beforeEach(async ({ page }) => {
   })
 })
 
+/** First launch shows onboarding over the app (Task 6); skip all three steps. */
+async function skipOnboarding(page: Page) {
+  const onboarding = page.getByRole('dialog', { name: 'เริ่มต้นใช้งาน' })
+  await expect(onboarding).toBeVisible()
+  for (let step = 0; step < 3; step++) await onboarding.getByRole('button', { name: 'ข้าม' }).click()
+  await expect(onboarding).toBeHidden()
+}
+
 async function writeNote(page: Page, text: string) {
   await page.getByRole('tab', { name: 'วันนี้' }).click()
   const input = page.getByPlaceholder('เกิดอะไรขึ้นบ้าง…')
@@ -30,6 +38,7 @@ function dataSection(page: Page) {
 
 test('Backup to a file, change data, Restore it: the data is back exactly', async ({ page }) => {
   await page.goto(URL_PATH)
+  await skipOnboarding(page)
   await writeNote(page, 'บันทึกก่อนสำรอง')
 
   await page.getByRole('tab', { name: 'ตั้งค่า' }).click()
@@ -67,6 +76,7 @@ test('Backup to a file, change data, Restore it: the data is back exactly', asyn
 
 test('a foreign file is rejected with a message and the data is untouched', async ({ page }) => {
   await page.goto(URL_PATH)
+  await skipOnboarding(page)
   await writeNote(page, 'ต้องอยู่ต่อ')
   await page.getByRole('tab', { name: 'ตั้งค่า' }).click()
   const data = dataSection(page)
