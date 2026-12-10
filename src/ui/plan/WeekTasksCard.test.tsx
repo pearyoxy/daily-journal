@@ -46,6 +46,7 @@ describe('WeekTasksCard', () => {
     renderWithProviders(<WeekTasksCard week={future} />, { initialLang: 'en' })
     const link = await screen.findByRole('link', { name: 'Plan this week' })
     expect(link.getAttribute('href')).toBe(`#/plan?week=${future}`)
+    expect(link.classList.contains('plan-this-week')).toBe(true)
   })
 
   it('shows the link in Thai too', async () => {

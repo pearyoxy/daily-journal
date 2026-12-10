@@ -18,7 +18,7 @@ export function WeekTasksCard({ week }: { week: string }) {
   return (
     <section className="card" data-testid="week-tasks-card">
       {tasks.length === 0 ? (
-        <a href={planHref(week)}>{t('plan.planThisWeek')}</a>
+        <a href={planHref(week)} className="plan-this-week">{t('plan.planThisWeek')}</a>
       ) : (
         <>
           <h2>
