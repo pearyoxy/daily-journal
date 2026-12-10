@@ -139,3 +139,47 @@
 .areas-row.is-hidden .plan-text {
   opacity: 0.6;
 }
+
+/*
+ * The global .btn is a full-width block button (width: 100%, margin-top: 8px) for stacked
+ * forms. Inside a flex row that made every action button claim a whole row (iPad: each Area
+ * took ~500px) and squeezed the add-row input to ~30px. In these rows buttons size to content.
+ */
+.plan-actions .btn,
+.plan-add .btn,
+.areas-add .btn {
+  width: auto;
+  margin-top: 0;
+  flex: none;
+  padding: 0 14px;
+}
+.plan-actions .btn:disabled {
+  opacity: 0.45;
+}
+.plan-add,
+.areas-add {
+  align-items: stretch;
+}
+
+/* Settings -> Life Areas: compact rows (emoji + name, then a wrapping action row). */
+.areas-row {
+  gap: 4px 8px;
+  padding: 4px 0;
+}
+.areas-row .plan-item-body {
+  flex: 1 1 8rem;
+}
+.areas-row .plan-actions {
+  gap: 6px;
+  margin-left: auto;
+}
+.areas-row .plan-actions .btn {
+  padding: 0 10px;
+  font-size: 0.95rem;
+}
+/* Arrow buttons: icon-ish, 44x44. */
+.areas-row .plan-actions .btn.btn-icon {
+  min-width: var(--tap);
+  padding: 0;
+  font-size: 1.1rem;
+}
