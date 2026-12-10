@@ -1,19 +1,22 @@
 /**
  * Hands the generated Backup file to the owner. This is the ONLY place that
- * knows how a file leaves the app (Task 7b rewrites it from the iPad probe).
+ * knows how a file leaves the app.
  *
- * Mechanism for now: the Monthly Ledger's ADR-0003 pattern.
- * 1. navigator.share({ files }) with an `application/json` File when
- *    navigator.canShare accepts it (Save to Files; the promise resolves after
- *    saving);
- * 2. if that type is refused, the same bytes and name as `text/plain`;
- * 3. otherwise an `<a download>` Blob link; the caller then asks the owner
- *    whether the file was saved (iOS may only open a preview).
+ * Mechanism, as confirmed by the Task 2 iPad probe:
+ * 1. PRIMARY: navigator.share({ files: [one application/json File] }) with no
+ *    title/text (owner: Save to Files -> Google Drive; the promise resolves
+ *    after saving, rejects with AbortError when the sheet is dismissed);
+ * 2. AbortError is a user cancel: no fallback, nothing recorded, no message;
+ * 3. any other share failure, or canShare false/missing for application/json,
+ *    falls back to the same bytes and name as a `text/plain` File share;
+ * 4. if that is unavailable or fails too, an `<a download>` Blob link; the
+ *    caller then asks the owner whether the file was saved.
  *
  * iOS only allows share() during the tap's user activation, so deliverFile is
- * deliberately NOT async: everything up to the share() call runs synchronously
- * in the caller's tap handler. Callers must not await anything before calling
- * it. No `title`/`text` is passed (chat apps post them as an extra message).
+ * deliberately NOT async: the first share() call runs synchronously in the
+ * caller's tap handler. Callers must not await anything before calling it.
+ * Fallbacks after a rejected share run later, outside the tap; if iOS refuses
+ * them they fail and the chain continues to the download.
  */
 
 export interface ShareEnv {
@@ -23,11 +26,14 @@ export interface ShareEnv {
 }
 
 /**
- * shared: the share promise resolved; cancelled: AbortError (sheet closed);
- * busy: InvalidStateError (another share is still open — ignore the tap);
- * failed: anything else.
+ * shared: a share promise resolved; cancelled: AbortError (sheet closed, no
+ * fallback); busy: InvalidStateError (another share is still open, ignore the
+ * tap); downloaded: every share failed and `<a download>` was started, so the
+ * caller must ask "saved?"; failed: not even the download could start.
  */
-export type ShareOutcome = 'shared' | 'cancelled' | 'busy' | 'failed'
+export type ShareOutcome = 'shared' | 'cancelled' | 'busy' | 'downloaded' | 'failed'
+
+type ShareResult = 'shared' | 'cancelled' | 'busy' | 'failed'
 
 export type Delivery = { via: 'share'; done: Promise<ShareOutcome> } | { via: 'download' } | { via: 'unavailable' }
 
@@ -61,7 +67,7 @@ function errorName(e: unknown): string | undefined {
     : undefined
 }
 
-function toOutcome(e: unknown): ShareOutcome {
+function toResult(e: unknown): ShareResult {
   const name = errorName(e)
   if (name === 'AbortError') return 'cancelled'
   if (name === 'InvalidStateError') return 'busy'
@@ -76,27 +82,44 @@ function accepts(canShare: NonNullable<ShareEnv['canShare']>, file: File): boole
   }
 }
 
+/** One share attempt with a single File. Never throws; a synchronous throw counts as a failure. */
+function shareOne(env: ShareEnv, file: File): Promise<ShareResult> {
+  try {
+    return env.share!({ files: [file] }).then(
+      (): ShareResult => 'shared',
+      (e: unknown) => toResult(e),
+    )
+  } catch (e) {
+    return Promise.resolve(toResult(e))
+  }
+}
+
+function downloadOutcome(env: ShareEnv, file: File): ShareOutcome {
+  try {
+    env.download(file)
+    return 'downloaded'
+  } catch {
+    return 'failed'
+  }
+}
+
 export function deliverFile(name: string, content: string, mime: string, env: ShareEnv = browserShareEnv()): Delivery {
   const file = new File([content], name, { type: mime })
 
   if (env.share && env.canShare) {
-    let shareable: File | undefined
-    if (accepts(env.canShare, file)) shareable = file
-    else if (mime !== 'text/plain') {
-      const plain = new File([content], name, { type: 'text/plain' })
-      if (accepts(env.canShare, plain)) shareable = plain
+    const plain = mime === 'text/plain' ? undefined : new File([content], name, { type: 'text/plain' })
+    const plainOk = plain !== undefined && accepts(env.canShare, plain)
+    // After a share failed (not cancelled): text/plain if allowed and not yet tried, then the download.
+    const afterFailure = (): Promise<ShareOutcome> =>
+      plainOk
+        ? shareOne(env, plain).then((r) => (r === 'failed' ? downloadOutcome(env, file) : r))
+        : Promise.resolve(downloadOutcome(env, file))
+
+    if (accepts(env.canShare, file)) {
+      return { via: 'share', done: shareOne(env, file).then((r) => (r === 'failed' ? afterFailure() : r)) }
     }
-    if (shareable) {
-      let done: Promise<ShareOutcome>
-      try {
-        done = env.share({ files: [shareable] }).then(
-          (): ShareOutcome => 'shared',
-          (e: unknown) => toOutcome(e),
-        )
-      } catch (e) {
-        done = Promise.resolve(toOutcome(e))
-      }
-      return { via: 'share', done }
+    if (plainOk) {
+      return { via: 'share', done: shareOne(env, plain).then((r) => (r === 'failed' ? downloadOutcome(env, file) : r)) }
     }
   }
 

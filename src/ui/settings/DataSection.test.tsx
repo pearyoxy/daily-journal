@@ -191,8 +191,55 @@ describe('Backup (สำรองข้อมูล)', () => {
     expect(within(section).queryByRole('status')).toBeNull()
   })
 
-  it('a failed share shows an error and does not set lastBackupAt', async () => {
+  it('a non-abort share failure falls back to a text/plain share; if that resolves, lastBackupAt is set', async () => {
+    const share = vi
+      .fn<ShareFn>()
+      .mockRejectedValueOnce(domError('NotAllowedError'))
+      .mockResolvedValueOnce(undefined)
+    setNavigatorShare(share, () => true)
+    const { section, backupBtn } = await renderSection()
+    fireEvent.click(backupBtn)
+    await waitFor(async () => expect((await getMeta())!.lastBackupAt).toBe(NOW.getTime()))
+    expect(share.mock.calls.map((c) => c[0].files![0].type)).toEqual(['application/json', 'text/plain'])
+    expect(anchorClicks).toEqual([])
+    expect(within(section).queryByRole('alert')).toBeNull()
+  })
+
+  it('every share failing falls back to <a download> and the "saved?" question; no error, lastBackupAt only after "Yes"', async () => {
+    const share = vi.fn<ShareFn>(() => Promise.reject(domError('NotAllowedError')))
+    setNavigatorShare(share, () => true)
+    const { section, backupBtn } = await renderSection()
+    fireEvent.click(backupBtn)
+    const ask = await within(section).findByRole('alertdialog')
+    expect(share).toHaveBeenCalledTimes(2)
+    expect(anchorClicks).toEqual([{ download: 'daily-journal-backup-2026-12-09.json' }])
+    expect(within(section).queryByRole('alert')).toBeNull()
+    expect((await getMeta())!.lastBackupAt).toBeUndefined()
+    fireEvent.click(within(ask).getByRole('button', { name: 'ใช่' }))
+    await waitFor(async () => expect((await getMeta())!.lastBackupAt).toBe(NOW.getTime()))
+  })
+
+  it('AbortError after a first failure (cancelling the text/plain sheet) is silent: no download, no lastBackupAt', async () => {
+    const share = vi
+      .fn<ShareFn>()
+      .mockRejectedValueOnce(domError('NotAllowedError'))
+      .mockRejectedValueOnce(domError('AbortError'))
+    setNavigatorShare(share, () => true)
+    const { section, backupBtn } = await renderSection()
+    fireEvent.click(backupBtn)
+    await act(async () => {})
+    expect(share).toHaveBeenCalledTimes(2)
+    expect(anchorClicks).toEqual([])
+    expect((await getMeta())!.lastBackupAt).toBeUndefined()
+    expect(within(section).queryByRole('alert')).toBeNull()
+    expect(within(section).queryByRole('alertdialog')).toBeNull()
+  })
+
+  it('shows the error only when even the download cannot start', async () => {
     setNavigatorShare(() => Promise.reject(domError('NotAllowedError')), () => true)
+    vi.mocked(URL.createObjectURL).mockImplementation(() => {
+      throw new Error('no blob URLs')
+    })
     const { section, backupBtn } = await renderSection()
     fireEvent.click(backupBtn)
     expect((await within(section).findByRole('alert')).textContent).toBe('สำรองข้อมูลไม่สำเร็จ ลองอีกครั้ง')

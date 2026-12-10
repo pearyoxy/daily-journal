@@ -58,8 +58,10 @@ export function useBackup(snapshot: JournalSnapshot | undefined) {
       setStatus({ kind: 'idle' })
       void delivery.done.then((outcome) => {
         if (outcome === 'shared') return record(exportedAt)
-        if (outcome === 'failed') setStatus({ kind: 'failed' })
-        // cancelled: silent; busy: a share sheet is already open, ignore this tap
+        // every share failed and the <a download> fallback started: ask whether it was saved
+        if (outcome === 'downloaded') setStatus({ kind: 'askSaved', exportedAt })
+        else if (outcome === 'failed') setStatus({ kind: 'failed' })
+        // cancelled (AbortError): silent, no fallback; busy: a share sheet is already open, ignore this tap
       })
     }
   }

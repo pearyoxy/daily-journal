@@ -50,39 +50,113 @@ describe('deliverFile: Web Share path', () => {
     expect(await outcome(d)).toBe('busy')
   })
 
-  it('any other rejection is "failed"', async () => {
-    for (const err of [domError('NotAllowedError'), domError('DataError'), new TypeError('x'), 'weird']) {
-      const d = deliverFile(NAME, '{}', 'application/json', env({ canShare: () => true, share: () => Promise.reject(err) }))
-      expect(await outcome(d)).toBe('failed')
-    }
-  })
-
-  it('a share() that throws synchronously is "failed", not an exception', async () => {
-    const d = deliverFile(
-      NAME,
-      '{}',
-      'application/json',
-      env({
-        canShare: () => true,
-        share: () => {
-          throw new TypeError('boom')
-        },
-      }),
-    )
-    expect(await outcome(d)).toBe('failed')
-  })
-
-  it('when application/json is refused, retries as text/plain keeping the .json name and identical bytes', async () => {
+  it('when application/json is refused, shares text/plain synchronously, keeping the .json name and identical bytes', async () => {
     const share = vi.fn(() => Promise.resolve())
     const canShare = vi.fn((d: ShareData) => d.files![0].type === 'text/plain')
     const d = deliverFile(NAME, '{"ไทย":"ข้อมูล"}', 'application/json', env({ share, canShare }))
-    expect(canShare).toHaveBeenCalledTimes(2)
-    expect(share).toHaveBeenCalledTimes(1)
-    const file = (share.mock.calls[0] as unknown as [ShareData])[0].files![0]
+    expect(share).toHaveBeenCalledTimes(1) // synchronous
+    const data = (share.mock.calls[0] as unknown as [ShareData])[0]
+    expect(Object.keys(data)).toEqual(['files'])
+    const file = data.files![0]
     expect(file.type).toBe('text/plain')
     expect(file.name).toBe(NAME)
     expect(new TextDecoder().decode(await readBytes(file))).toBe('{"ไทย":"ข้อมูล"}')
     expect(await outcome(d)).toBe('shared')
+  })
+
+  it('a synchronous share() throw falls back like a rejection (text/plain, then download)', async () => {
+    const share = vi.fn(() => {
+      throw new TypeError('boom')
+    })
+    const e = env({ canShare: () => true, share })
+    expect(await outcome(deliverFile(NAME, '{}', 'application/json', e))).toBe('downloaded')
+    expect(share).toHaveBeenCalledTimes(2)
+    expect(e.download).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('deliverFile: fallback chain after a failed share', () => {
+  const sharedTypes = (share: ReturnType<typeof vi.fn>) =>
+    share.mock.calls.map((c) => (c as unknown as [ShareData])[0].files![0].type)
+
+  it('a non-abort error on the application/json share falls back to a text/plain File share (same name and bytes, files only)', async () => {
+    for (const err of [domError('NotAllowedError'), domError('DataError'), new TypeError('x'), 'weird']) {
+      const share = vi
+        .fn<(d: ShareData) => Promise<void>>()
+        .mockRejectedValueOnce(err)
+        .mockResolvedValueOnce(undefined)
+      const e = env({ canShare: () => true, share })
+      const d = deliverFile(NAME, '{"ไทย":1}', 'application/json', e)
+      expect(share).toHaveBeenCalledTimes(1) // the first share is still synchronous
+      expect(await outcome(d)).toBe('shared')
+      expect(sharedTypes(share)).toEqual(['application/json', 'text/plain'])
+      const data = share.mock.calls[1][0]
+      expect(Object.keys(data)).toEqual(['files'])
+      expect(data.files![0].name).toBe(NAME)
+      expect(new TextDecoder().decode(await readBytes(data.files![0]))).toBe('{"ไทย":1}')
+      expect(e.download).not.toHaveBeenCalled()
+    }
+  })
+
+  it('both shares failing falls back to <a download> and reports "downloaded" (caller asks "saved?")', async () => {
+    const share = vi.fn(() => Promise.reject(domError('NotAllowedError')))
+    const e = env({ canShare: () => true, share })
+    expect(await outcome(deliverFile(NAME, '{}', 'application/json', e))).toBe('downloaded')
+    expect(share).toHaveBeenCalledTimes(2)
+    expect(e.download).toHaveBeenCalledTimes(1)
+    const file = e.download.mock.calls[0][0] as File
+    expect(file.name).toBe(NAME)
+    expect(file.type).toBe('application/json')
+  })
+
+  it('json share fails and canShare refuses text/plain: straight to <a download>', async () => {
+    const share = vi.fn(() => Promise.reject(domError('NotAllowedError')))
+    const e = env({ canShare: (d) => d.files![0].type === 'application/json', share })
+    expect(await outcome(deliverFile(NAME, '{}', 'application/json', e))).toBe('downloaded')
+    expect(share).toHaveBeenCalledTimes(1)
+    expect(e.download).toHaveBeenCalledTimes(1)
+  })
+
+  it('a text/plain-only share (json refused) that fails falls back to <a download>', async () => {
+    const share = vi.fn(() => Promise.reject(domError('NotAllowedError')))
+    const e = env({ canShare: (d) => d.files![0].type === 'text/plain', share })
+    expect(await outcome(deliverFile(NAME, '{}', 'application/json', e))).toBe('downloaded')
+    expect(sharedTypes(share)).toEqual(['text/plain'])
+    expect(e.download).toHaveBeenCalledTimes(1)
+  })
+
+  it('"failed" only when every route including the download is unavailable', async () => {
+    const e = env({ canShare: () => true, share: () => Promise.reject(domError('NotAllowedError')) })
+    e.download.mockImplementation(() => {
+      throw new Error('no blob URLs')
+    })
+    expect(await outcome(deliverFile(NAME, '{}', 'application/json', e))).toBe('failed')
+  })
+
+  it('AbortError on the json share is a user cancel: no fallback share, no download', async () => {
+    const share = vi.fn(() => Promise.reject(domError('AbortError')))
+    const e = env({ canShare: () => true, share })
+    expect(await outcome(deliverFile(NAME, '{}', 'application/json', e))).toBe('cancelled')
+    expect(share).toHaveBeenCalledTimes(1)
+    expect(e.download).not.toHaveBeenCalled()
+  })
+
+  it('AbortError on the text/plain fallback share is also a cancel: no download', async () => {
+    const share = vi
+      .fn<(d: ShareData) => Promise<void>>()
+      .mockRejectedValueOnce(domError('NotAllowedError'))
+      .mockRejectedValueOnce(domError('AbortError'))
+    const e = env({ canShare: () => true, share })
+    expect(await outcome(deliverFile(NAME, '{}', 'application/json', e))).toBe('cancelled')
+    expect(e.download).not.toHaveBeenCalled()
+  })
+
+  it('InvalidStateError (a share is already open) is "busy": no fallback, no download', async () => {
+    const share = vi.fn(() => Promise.reject(domError('InvalidStateError')))
+    const e = env({ canShare: () => true, share })
+    expect(await outcome(deliverFile(NAME, '{}', 'application/json', e))).toBe('busy')
+    expect(share).toHaveBeenCalledTimes(1)
+    expect(e.download).not.toHaveBeenCalled()
   })
 })
 
