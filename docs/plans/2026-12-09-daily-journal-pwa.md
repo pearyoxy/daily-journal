@@ -493,6 +493,7 @@ Recorded 2026-12-10 on the owner's iPad, installed Home Screen app (standalone: 
 - (e) auto-focus: `focus()` succeeded; the owner reports the auto-focused field behaves OK on opening: **pass** (keyboard pop-up remains up to iOS, per Acceptance Criteria).
 - Reminder automation (Shortcuts, Time of Day): **not yet set up** — the owner skipped it on 2026-12-10. Re-tried with the owner in Task 8b; README (8a) documents both options.
 - Airplane mode: the installed app opens offline from the icon: **pass**.
+- Task 7c (2026-12-10, deploy `5604081`): on the installed iPad app the owner wrote two Notes and a Week Task, made a Backup → Save to Files → Google Drive, deleted one Note, restored `daily-journal-backup-2026-12-10.json` from Google Drive — both Notes and the Week Task were back: **pass**.
 - Conclusion: Backup hand-over = Web Share of an `application/json` File with no title/text → Save to Files → Google Drive works; Restore via `<input type="file">` (no `accept`) from Google Drive works. A dismissed share sheet rejects with `AbortError`.
 
 ## Status
