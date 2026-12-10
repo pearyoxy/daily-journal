@@ -497,4 +497,4 @@ Recorded 2026-12-10 on the owner's iPad, installed Home Screen app (standalone: 
 - Conclusion: Backup hand-over = Web Share of an `application/json` File with no title/text → Save to Files → Google Drive works; Restore via `<input type="file">` (no `accept`) from Google Drive works. A dismissed share sheet rejects with `AbortError`.
 
 ## Status
-interviewed 2026-12-09 | approved: 2026-12-09 | executed: in progress (1,3,4,5,6 merged; 7a reviewed, merge held; 2 deployed, iPad probe pending) | delivered: -
+interviewed 2026-12-09 | approved: 2026-12-09 | executed: 2026-12-10 (Tasks 1–8a done, whole-branch review PASS; 8b owner acceptance pending) | delivered: -
