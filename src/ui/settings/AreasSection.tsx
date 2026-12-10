@@ -125,11 +125,23 @@ function AreaRow({
         {used && <span className="plan-meta">{t('areas.inUse')}</span>}
       </div>
       <div className="plan-actions">
-        <button type="button" className="btn" disabled={isFirst} onClick={() => void moveArea(area.id, 'up')}>
-          {t('areas.moveUp')}
+        <button
+          type="button"
+          className="btn btn-icon"
+          aria-label={t('areas.moveUp')}
+          disabled={isFirst}
+          onClick={() => void moveArea(area.id, 'up')}
+        >
+          <span aria-hidden="true">↑</span>
         </button>
-        <button type="button" className="btn" disabled={isLast} onClick={() => void moveArea(area.id, 'down')}>
-          {t('areas.moveDown')}
+        <button
+          type="button"
+          className="btn btn-icon"
+          aria-label={t('areas.moveDown')}
+          disabled={isLast}
+          onClick={() => void moveArea(area.id, 'down')}
+        >
+          <span aria-hidden="true">↓</span>
         </button>
         <button
           type="button"
